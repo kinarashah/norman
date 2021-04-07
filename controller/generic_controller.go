@@ -45,6 +45,9 @@ func (g *genericController) Informer() cache.SharedIndexInformer {
 }
 
 func (g *genericController) Enqueue(namespace, name string) {
+	if namespace == "" {
+		logrus.Infof("Enqueue: name %s", name)
+	}
 	g.controller.Enqueue(namespace, name)
 }
 
