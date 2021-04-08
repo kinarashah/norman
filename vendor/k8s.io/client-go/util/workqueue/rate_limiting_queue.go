@@ -57,6 +57,7 @@ type rateLimitingType struct {
 
 // AddRateLimited AddAfter's the item based on the time when the rate limiter says it's ok
 func (q *rateLimitingType) AddRateLimited(item interface{}) {
+	klog.Info("ENTEREDDD PLEASE!!!!!!!")
 	q.DelayingInterface.AddAfter(item, q.rateLimiter.When(item))
 }
 
