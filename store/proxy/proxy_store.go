@@ -3,6 +3,7 @@ package proxy
 import (
 	"context"
 	ejson "encoding/json"
+	"fmt"
 	"net/http"
 	"strings"
 	"sync"
@@ -444,6 +445,7 @@ func (s *Store) Update(apiContext *types.APIContext, schema *types.Schema, data 
 		err    error
 	)
 
+	fmt.Println("RANCHERPROXY STORE UPDATE! ID ", id, " \n")
 	k8sClient, err := s.k8sClient(apiContext)
 	if err != nil {
 		return nil, err
@@ -454,6 +456,9 @@ func (s *Store) Update(apiContext *types.APIContext, schema *types.Schema, data 
 		return nil, err
 	}
 
+	ans, err := ejson.Marshal(data)
+	fmt.Printf("RANCHERPROXY AFTER TO INTERNAL DATA \n %v \n\n", string(ans))
+
 	for i := 0; i < 5; i++ {
 		req := s.common(namespace, k8sClient.Get()).
 			Name(id)
@@ -463,7 +468,13 @@ func (s *Store) Update(apiContext *types.APIContext, schema *types.Schema, data 
 			return nil, rawErr
 		}
 
+		ans, err = ejson.Marshal(existing)
+		fmt.Printf("RANCHERPROXY FIRST SINGLE RESULT RAW \n %v \n\n", string(ans))
+
 		existing = merge.APIUpdateMerge(schema.InternalSchema, apiContext.Schemas, existing, data, apiContext.Option("replace") == "true")
+
+		ans, err = ejson.Marshal(existing)
+		fmt.Printf("RANCHERPROXY APIUPDATE MERGE \n %v \n\n", string(ans))
 
 		values.PutValue(existing, resourceVersion, "metadata", "resourceVersion")
 		values.PutValue(existing, namespace, "metadata", "namespace")
