@@ -1,6 +1,7 @@
 package merge
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/rancher/norman/types"
@@ -86,6 +87,11 @@ func merge(field, fieldType string, parentSchema, schema *types.Schema, schemas 
 	dm, dmOk := dest.(map[string]interface{})
 	if smOk && dmOk {
 		fieldType, fieldSchema := getSchema(field, fieldType, parentSchema, schema, schemas)
+		if fieldType == "aciNetworkProvider" {
+			for k, v := range fieldSchema.ResourceFields {
+				fmt.Println(k, v)
+			}
+		}
 		return mergeMaps(fieldType, schema, fieldSchema, schemas, replace, dm, sm)
 	}
 	return src
